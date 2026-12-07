@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日文綜合文法闖關學習</title>
+    <style>
+        :root {
+            --primary: #58cc02;
+            --primary-hover: #46a302;
+            --secondary: #1cb0f6;
+            --bg: #ffffff;
+            --text: #3c3c3c;
+            --border: #e5e5e5;
+            --gray: #afafaf;
+            --error: #ff4b4b;
+            --error-bg: #ffdfe0;
+            --success: #d7ffb8;
+            --success-text: #58a700;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* 頂部進度條 */
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .close-btn {
+            font-size: 24px;
+            color: var(--gray);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            height: 16px;
+            background-color: var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 畫面容器 */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 首頁 */
+        .title {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--text);
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        .menu-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 var(--border);
+        }
+        .menu-btn:hover { background: #f7f7f7; }
+        .menu-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+        
+        /* 學習卡片 */
+        .study-card {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 6px 0 var(--border);
+            margin-bottom: 30px;
+            background: #fff;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .study-type {
+            font-size: 0.9em;
+            color: var(--gray);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            align-self: center;
+        }
+        .study-word {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .study-romaji {
+            font-size: 1.1em;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        .study-translation {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .study-english {
+            font-size: 1.1em;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* 題目區 */
+        .question-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        .question-word-container {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .question-word {
+            font-size: 1.8em;
+            color: var(--secondary);
+            font-weight: bold;
+            line-height: 1.5;
+        }
+        .question-english-display {
+            font-size: 1.2em;
+            color: var(--gray);
+            font-weight: normal;
+            margin-top: 5px;
+        }
+        .question-romaji {
+            font-size: 1.1em;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+
+        /* 按鈕選項 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .options-grid.single-column {
+            grid-template-columns: 1fr;
+        }
+        .option-btn {
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--border);
+            transition: all 0.1s;
+            text-align: center;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 70px;
+            line-height: 1.5;
+        }
+        .option-btn .opt-sub {
+            font-size: 0.75em;
+            color: var(--gray);
+            font-weight: normal;
+            margin-top: 5px;
+        }
+        .option-btn:hover { background: #f7f7f7; }
+        .option-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background-color: #ddf4ff;
+            color: var(--secondary);
+            box-shadow: 0 4px 0 var(--secondary);
+        }
+        .option-btn.selected .opt-sub { color: var(--secondary); }
+
+        /* 底部按鈕區 */
+        .footer {
+            margin-top: 40px;
+            border-top: 2px solid var(--border);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            transition: all 0.1s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 0 var(--primary-hover);
+        }
+        .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 var(--primary-hover); }
+        .btn-primary:disabled { background: var(--border); color: var(--gray); box-shadow: none; cursor: not-allowed; transform: none; }
+
+        /* 答題回饋 */
+        .feedback {
+            display: none;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            animation: slideUp 0.3s ease;
+        }
+        .feedback.correct { background: var(--success); color: var(--success-text); display: block; }
+        .feedback.incorrect { background: var(--error-bg); color: var(--error); display: block; }
+        .feedback h3 { margin: 0 0 10px 0; font-size: 1.2em; }
+        .feedback p { margin: 0; font-size: 1.1em; line-height: 1.6; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 結算畫面 */
+        .result-card {
+            text-align: center;
+            padding: 40px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 6px 0 var(--border);
+        }
+        .result-icon { font-size: 5em; margin-bottom: 20px; }
+        .result-title { font-size: 2em; color: var(--primary); margin-bottom: 10px; }
+        
+        /* 響應式 */
+        @media (max-width: 500px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .question-word { font-size: 1.5em; }
+            .study-word { font-size: 1.8em; }
+            .action-btn { padding: 12px 20px; font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- 頂部進度條 -->
+    <div class="header" id="header" style="display: none;">
+        <div class="close-btn" onclick="goHome()">✕</div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- 首頁 -->
+    <div id="screen-home" class="screen active">
+        <h1 class="title">日文綜合闖關</h1>
+        <p class="subtitle">單詞、動詞與文法句型的綜合訓練</p>
+        <button class="menu-btn" style="border-color: var(--secondary); color: var(--secondary);" onclick="startStudy()">📖 學習模式 (Study)</button>
+        <button class="menu-btn" style="border-color: var(--primary); color: var(--primary);" onclick="startPractice()">🚀 開始闖關 (Practice)</button>
+    </div>
+
+    <!-- 學習畫面 -->
+    <div id="screen-study" class="screen">
+        <div class="study-card">
+            <div class="study-type" id="study-type">單詞 Vocabulary</div>
+            <div class="study-word" id="study-word">かさ</div>
+            <div class="study-romaji" id="study-romaji">ka sa</div>
+            <hr style="border: 0; border-top: 2px dashed var(--border); margin: 15px 0;">
+            <div class="study-translation" id="study-translation">雨傘</div>
+            <div class="study-english" id="study-english">umbrella</div>
+        </div>
+        <div class="footer" style="justify-content: center;">
+            <button class="action-btn btn-primary" id="study-next-btn" onclick="nextStudyCard()">下一個</button>
+        </div>
+    </div>
+
+    <!-- 練習畫面 -->
+    <div id="screen-practice" class="screen">
+        <div class="question-title" id="question-title">請選擇正確答案</div>
+        
+        <div class="question-word-container">
+            <div class="question-word" id="question-word"></div>
+            <div class="question-english-display" id="question-english-display"></div>
+            <div class="question-romaji" id="question-romaji"></div>
+        </div>
+        
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="feedback" id="feedback">
+            <h3 id="feedback-title">正確！</h3>
+            <p id="feedback-text"></p>
+        </div>
+
+        <div class="footer">
+            <button class="action-btn btn-primary" id="check-btn" onclick="checkAnswer()">檢查</button>
+            <button class="action-btn btn-primary" id="next-btn" style="display: none;" onclick="nextQuestion()">繼續</button>
+        </div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="screen-result" class="screen">
+        <div class="result-card">
+            <div class="result-icon">🏆</div>
+            <div class="result-title">闖關成功！</div>
+            <p style="font-size: 1.2em; color: var(--gray); margin-bottom: 30px;">你已經完成了所有學習與練習。</p>
+            <button class="action-btn btn-primary" style="width: 100%;" onclick="goHome()">回到首頁</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 資料庫：整合名詞、動詞、句型與句子
+    // ==========================================
+    const dataBank = [
+        // --- 1. 名詞 (Vocab - Noun) ---
+        { group: 'noun', type: '名詞 (Noun)', jp: "くるま", romaji: "ku ru ma", zh: "車子", en: "car" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "うち", romaji: "u chi", zh: "房子", en: "house" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "ともだち", romaji: "to mo da chi", zh: "朋友", en: "friend" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "かさ", romaji: "ka sa", zh: "雨傘", en: "umbrella" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "かばん", romaji: "ka ba n", zh: "包包", en: "bag" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "カメラ", romaji: "ka me ra", zh: "相機", en: "camera" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "さいふ", romaji: "sa i fu", zh: "錢包", en: "wallet" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "じしょ", romaji: "ji sho", zh: "字典", en: "dictionary" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "おかね", romaji: "o ka ne", zh: "錢", en: "money" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "けいたい", romaji: "ke i ta i", zh: "手機", en: "mobile phone" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "パソコン", romaji: "pa so ko n", zh: "電腦", en: "computer" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "とけい", romaji: "to ke i", zh: "手錶", en: "watch" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "くつ", romaji: "ku tsu", zh: "鞋子", en: "shoes" },
+        { group: 'noun', type: '名詞 (Noun)', jp: "ふく", romaji: "fu ku", zh: "衣服", en: "clothes" },
+
+        // --- 2. 動詞ます形 (Verb - Masu Form) ---
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "します", romaji: "shi ma su", zh: "做", en: "do" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "かいます", romaji: "ka i ma su", zh: "買", en: "buy" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "うります", romaji: "u ri ma su", zh: "賣", en: "sell" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "まちます", romaji: "ma chi ma su", zh: "等", en: "wait" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "あいます", romaji: "a i ma su", zh: "見面", en: "meet" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "つかいます", romaji: "tsu ka i ma su", zh: "使用", en: "use" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "とります", romaji: "to ri ma su", zh: "拿；取", en: "take" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "おきます", romaji: "o ki ma su", zh: "起床", en: "get up" },
+        { group: 'verb', type: '動詞 (Verb ます形)', jp: "ねます", romaji: "ne ma su", zh: "睡", en: "sleep" },
+
+        // --- 3. 文法句型 (Grammar Patterns) ---
+        { group: 'grammar', type: '文法 (Grammar)', jp: "ほしいです", romaji: "ho shi i de su", zh: "想要...", en: "want..." },
+        { group: 'grammar', type: '文法 (Grammar)', jp: "ほしくないです", romaji: "ho shi ku na i de su", zh: "不想要...", en: "don't want..." },
+        { group: 'grammar', type: '文法 (Grammar)', jp: "たいです", romaji: "ta i de su", zh: "想做...", en: "want to do..." },
+        { group: 'grammar', type: '文法 (Grammar)', jp: "たくないです", romaji: "ta ku na i de su", zh: "不想做...", en: "don't want to do..." },
+        { group: 'grammar', type: '文法 (Grammar)', jp: "てください", romaji: "te ku da sa i", zh: "請做...", en: "please do..." },
+
+        // --- 4. 句子 (Sentences - 結合上述單詞與文法) ---
+        // ほしいです (想要)
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは くるま が ほしいです。", romaji: "wa ta shi wa ku ru ma ga ho shi i de su", zh: "我想要車子。", en: "I want a car." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは うち が ほしいです。", romaji: "wa ta shi wa u chi ga ho shi i de su", zh: "我想要房子。", en: "I want a house." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは ともだち が ほしいです。", romaji: "wa ta shi wa to mo da chi ga ho shi i de su", zh: "我想要朋友。", en: "I want a friend." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは カメラ が ほしいです。", romaji: "wa ta shi wa ka me ra ga ho shi i de su", zh: "我想要相機。", en: "I want a camera." },
+        
+        // ほしくないです (不想要)
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは かさ が ほしくないです。", romaji: "wa ta shi wa ka sa ga ho shi ku na i de su", zh: "我不想要傘。", en: "I don't want an umbrella." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは かばん が ほしくないです。", romaji: "wa ta shi wa ka ba n ga ho shi ku na i de su", zh: "我不想要包包。", en: "I don't want a bag." },
+        
+        // たいです (想做) - 結合動詞ます形 (去掉ます加たい)
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは 車を 買いたいです。", romaji: "wa ta shi wa ku ru ma o ka i ta i de su", zh: "我想買車子。", en: "I want to buy a car." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは 辞書を 使いたいです。", romaji: "wa ta shi wa ji sho o tsu ka i ta i de su", zh: "我想使用字典。", en: "I want to use a dictionary." },
+        
+        // たくないです (不想做)
+        { group: 'sentence', type: '句子 (Sentence)', jp: "わたしは 携帯を 売りたくないです。", romaji: "wa ta shi wa ke i ta i o u ri ta ku na i de su", zh: "我不想賣手機。", en: "I don't want to sell my mobile phone." },
+
+        // てください (請做...)
+        { group: 'sentence', type: '句子 (Sentence)', jp: "車を 買ってください。", romaji: "ku ru ma o ka tte ku da sa i", zh: "請買車子。", en: "Please buy a car." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "辞書を 使ってください。", romaji: "ji sho o tsu ka tte ku da sa i", zh: "請使用字典。", en: "Please use a dictionary." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "かばんを 取ってください。", romaji: "ka ba n o to tte ku da sa i", zh: "請拿包包。", en: "Please take the bag." },
+        { group: 'sentence', type: '句子 (Sentence)', jp: "ここで 待ってください。", romaji: "ko ko de ma tte ku da sa i", zh: "請在這裡等。", en: "Please wait here." }
+    ];
+
+    // 狀態管理
+    let currentStudyIndex = 0;
+    let currentQuestionIndex = 0;
+    let questions = [];
+    let selectedOption = null;
+    let isAnswered = false;
+
+    // 畫面切換邏輯
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        
+        if (screenId === 'screen-home') {
+            document.getElementById('header').style.display = 'none';
+        } else {
+            document.getElementById('header').style.display = 'flex';
+        }
+    }
+
+    function goHome() {
+        showScreen('screen-home');
+        updateProgress(0);
+    }
+
+    function updateProgress(percent) {
+        document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    // ==========================================
+    // 學習模式 (Study)
+    // ==========================================
+    function startStudy() {
+        currentStudyIndex = 0;
+        showScreen('screen-study');
+        renderStudyCard();
+    }
+
+    function renderStudyCard() {
+        const item = dataBank[currentStudyIndex];
+        
+        document.getElementById('study-type').innerText = item.type;
+        document.getElementById('study-word').innerText = item.jp;
+        document.getElementById('study-romaji').innerText = item.romaji;
+        document.getElementById('study-translation').innerText = item.zh;
+        document.getElementById('study-english').innerText = item.en;
+        
+        updateProgress(((currentStudyIndex) / dataBank.length) * 100);
+        
+        const btn = document.getElementById('study-next-btn');
+        if (currentStudyIndex === dataBank.length - 1) {
+            btn.innerText = "完成學習";
+        } else {
+            btn.innerText = "下一個";
+        }
+    }
+
+    function nextStudyCard() {
+        if (currentStudyIndex < dataBank.length - 1) {
+            currentStudyIndex++;
+            renderStudyCard();
+        } else {
+            updateProgress(100);
+            setTimeout(() => goHome(), 300);
+        }
+    }
+
+    // ==========================================
+    // 練習模式 (Practice - 選擇題)
+    // ==========================================
+    function startPractice() {
+        questions = [];
+        currentQuestionIndex = 0;
+        
+        dataBank.forEach((item) => {
+            if (item.group === 'noun' || item.group === 'verb') {
+                // 單詞題：日翻中、日翻英、中英翻日
+                questions.push({
+                    item: item,
+                    prompt: '請選擇正確的意思',
+                    display: item.jp,
+                    displayEn: "",
+                    displayRomaji: item.romaji,
+                    answer: `${item.zh} / ${item.en}`,
+                    options: generateOptions(item, 'meaning')
+                });
+                questions.push({
+                    item: item,
+                    prompt: '請選擇對應的日文',
+                    display: item.zh,
+                    displayEn: item.en,
+                    displayRomaji: "",
+                    answer: item.jp,
+                    options: generateOptions(item, 'jp')
+                });
+            } else if (item.group === 'grammar') {
+                // 文法題：日翻中英、中英翻日
+                questions.push({
+                    item: item,
+                    prompt: '請選擇此文法句型的意思',
+                    display: item.jp,
+                    displayEn: "",
+                    displayRomaji: item.romaji,
+                    answer: `${item.zh} / ${item.en}`,
+                    options: generateOptions(item, 'meaning')
+                });
+                questions.push({
+                    item: item,
+                    prompt: '請選擇對應的日文文法',
+                    display: item.zh,
+                    displayEn: item.en,
+                    displayRomaji: "",
+                    answer: item.jp,
+                    options: generateOptions(item, 'jp')
+                });
+            } else if (item.group === 'sentence') {
+                // 句子題：日翻中英、中英翻日
+                questions.push({
+                    item: item,
+                    prompt: '請選擇正確的翻譯',
+                    display: item.jp,
+                    displayEn: "",
+                    displayRomaji: item.romaji,
+                    answer: `${item.zh} / ${item.en}`,
+                    options: generateOptions(item, 'meaning')
+                });
+                questions.push({
+                    item: item,
+                    prompt: '請選擇對應的日文句子',
+                    display: item.zh,
+                    displayEn: item.en,
+                    displayRomaji: "",
+                    answer: item.jp,
+                    options: generateOptions(item, 'jp')
+                });
+            }
+        });
+
+        // 打亂題目順序
+        questions = questions.sort(() => Math.random() - 0.5);
+
+        showScreen('screen-practice');
+        renderQuestion();
+    }
+
+    // 生成選擇題干擾選項 (從同群組挑選)
+    function generateOptions(correctItem, mode) {
+        let options = [];
+        let pool = dataBank.filter(w => w.group === correctItem.group && w.jp !== correctItem.jp);
+        
+        // 決定正確答案的格式
+        if (mode === 'meaning') {
+            options.push({ display: `${correctItem.zh} / ${correctItem.en}`, value: `${correctItem.zh} / ${correctItem.en}` });
+        } else {
+            options.push({ display: correctItem.jp, romaji: correctItem.romaji, value: correctItem.jp });
+        }
+
+        while (options.length < 4 && pool.length > 0) {
+            let randomItem = pool[Math.floor(Math.random() * pool.length)];
+            let optionValue = mode === 'meaning' ? `${randomItem.zh} / ${randomItem.en}` : randomItem.jp;
+            
+            // 避免重複
+            if (!options.find(o => o.value === optionValue)) {
+                if (mode === 'meaning') {
+                    options.push({ display: optionValue, value: optionValue });
+                } else {
+                    options.push({ display: randomItem.jp, romaji: randomItem.romaji, value: randomItem.jp });
+                }
+            }
+        }
+        return options.sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuestion() {
+        const q = questions[currentQuestionIndex];
+        isAnswered = false;
+        selectedOption = null;
+        
+        // UI 重置
+        document.getElementById('feedback').className = 'feedback';
+        document.getElementById('check-btn').style.display = 'block';
+        document.getElementById('check-btn').disabled = true;
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        // 句子或文法題型改為單列顯示
+        if (q.item.group === 'sentence' || q.item.group === 'grammar') {
+            optionsContainer.classList.add('single-column');
+        } else {
+            optionsContainer.classList.remove('single-column');
+        }
+
+        document.getElementById('question-title').innerText = q.prompt;
+        document.getElementById('question-word').innerText = q.display;
+        
+        // 顯示英文 (如果題目是中文)
+        const enDisplayEl = document.getElementById('question-english-display');
+        if (q.displayEn) {
+            enDisplayEl.innerText = q.displayEn;
+            enDisplayEl.style.display = 'block';
+        } else {
+            enDisplayEl.style.display = 'none';
+        }
+
+        // 處理羅馬字
+        const romajiEl = document.getElementById('question-romaji');
+        if (q.displayRomaji) {
+            romajiEl.innerText = q.displayRomaji;
+            romajiEl.style.display = 'block';
+        } else {
+            romajiEl.style.display = 'none';
+        }
+        
+        updateProgress((currentQuestionIndex / questions.length) * 100);
+
+        // 生成選項按鈕
+        q.options.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            
+            // 如果有羅馬字就顯示在下方
+            let subText = opt.romaji ? `<span class="opt-sub">${opt.romaji}</span>` : "";
+            
+            btn.innerHTML = `<span>${opt.display}</span>${subText}`;
+            btn.dataset.value = opt.value;
+            
+            btn.onclick = () => selectOption(btn, opt.value);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(btn, value) {
+        if (isAnswered) return;
+        
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedOption = value;
+        document.getElementById('check-btn').disabled = false;
+    }
+
+    function checkAnswer() {
+        if (isAnswered || selectedOption === null) return;
+        isAnswered = true;
+        
+        const q = questions[currentQuestionIndex];
+        let isCorrect = selectedOption === q.answer;
+
+        const feedbackEl = document.getElementById('feedback');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        
+        // 標記正確與錯誤的選項
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            if (btn.dataset.value === q.answer) {
+                btn.style.borderColor = 'var(--success-text)';
+                btn.style.backgroundColor = 'var(--success)';
+                btn.style.color = 'var(--success-text)';
+                const r = btn.querySelector('.opt-sub');
+                if(r) r.style.color = 'var(--success-text)';
+            } else if (btn.dataset.value === selectedOption && !isCorrect) {
+                btn.style.borderColor = 'var(--error)';
+                btn.style.backgroundColor = 'var(--error-bg)';
+                btn.style.color = 'var(--error)';
+                const r = btn.querySelector('.opt-sub');
+                if(r) r.style.color = 'var(--error)';
+            }
+        });
+
+        if (isCorrect) {
+            feedbackEl.className = 'feedback correct';
+            feedbackTitle.innerText = '🎉 答對了！ (Correct)';
+            feedbackText.innerHTML = `${q.item.jp}<br><small>(${q.item.romaji})</small><br>${q.item.zh} / ${q.item.en}`;
+        } else {
+            feedbackEl.className = 'feedback incorrect';
+            feedbackTitle.innerText = '❌ 答錯了 (Incorrect)';
+            feedbackText.innerHTML = `正確答案：<strong>${q.answer}</strong><br><hr style="border:0; border-top:1px solid rgba(0,0,0,0.1); margin:10px 0;">${q.item.jp}<br><small>(${q.item.romaji})</small><br>${q.item.zh} / ${q.item.en}`;
+        }
+
+        document.getElementById('check-btn').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            renderQuestion();
+        } else {
+            updateProgress(100);
+            showScreen('screen-result');
+        }
+    }
+
+    // 支援按 Enter 鍵提交與繼續
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            if (document.getElementById('check-btn').style.display !== 'none' && !document.getElementById('check-btn').disabled) {
+                checkAnswer();
+            } else if (document.getElementById('next-btn').style.display !== 'none') {
+                nextQuestion();
+            }
+        }
+    });
+
+</script>
+</body>
+</html>
